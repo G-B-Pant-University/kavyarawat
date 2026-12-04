@@ -1,0 +1,266 @@
+
+import java.util.Scanner;
+
+class Bill {
+
+    static int countCustomer = 1001;
+    static int countBill = 1001;
+
+    int billId;
+    int customerId;
+    String customerName;
+    double discount;
+    double additional_discount;
+
+    Bill() {
+        billId = countBill++;
+    }
+
+    Bill(String customerName, double discount, double additional_discount) {
+        this();
+        this.customerId = countCustomer++;
+        this.customerName = customerName;
+        this.discount = discount;
+        this.additional_discount = additional_discount;
+    }
+
+    double BillAmount(double price, double quantity) {
+        double totalAmount = price * quantity;
+
+        double discountAmount = totalAmount *
+                ((discount + additional_discount) / 100);
+
+        return totalAmount - discountAmount;
+    }
+}
+
+class Product {
+
+    static int countProduct = 101;
+
+    int productId;
+    String productcategory;
+    double price;
+    int product_quantity_store;
+
+    Product(String productcategory, double price,
+            int product_quantity_store) {
+
+        this.productId = countProduct++;
+        this.productcategory = productcategory;
+        this.price = price;
+        this.product_quantity_store = product_quantity_store;
+    }
+
+    boolean validateProductId(int quantity) {
+
+        if (productId <= 0) {
+            System.out.println("Product ID is invalid.");
+            return false;
+        }
+
+        if (quantity <= 0) {
+            System.out.println("Invalid purchase quantity.");
+            return false;
+        }
+
+        if (quantity > product_quantity_store) {
+            System.out.println("Insufficient stock!");
+            System.out.println("Available stock: "
+                    + product_quantity_store);
+            return false;
+        }
+
+        return true;
+    }
+}
+
+class Customer extends Bill {
+
+    int customercategory;
+
+    Customer(String customerName, double discount,
+             double additional_discount, int customercategory) {
+
+        super(customerName, discount, additional_discount);
+
+        this.customercategory = customercategory;
+    }
+
+    void displayCustomerCategory() {
+
+        if (customercategory == 1) {
+            System.out.println("Customer category: Regular");
+        } 
+        else if (customercategory == 0) {
+            System.out.println("Customer category: Premium");
+        }
+    }
+}
+
+public class Retailbill {
+
+    public static void main(String[] args) {
+
+        Scanner input = new Scanner(System.in);
+
+        // Creating products only once
+        Product p1 = new Product("Rice", 60, 100);
+        Product p2 = new Product("Sugar", 45, 80);
+        Product p3 = new Product("Oil", 150, 50);
+        Product p4 = new Product("Wheat", 50, 70);
+        Product p5 = new Product("Salt", 20, 200);
+
+        System.out.println("Welcome to Retail Billing System");
+
+        String choice = null;
+
+        do {
+
+            // Customer category
+            System.out.println("\nEnter Customer Category (1 for Regular, 0 for Premium):");
+            int customerCategory = input.nextInt();
+
+            double additional_discount = 0;
+
+            if (customerCategory == 1) {
+                System.out.println("Customer category: Regular");
+            } 
+            else if (customerCategory == 0) {
+                System.out.println("Customer category: Premium");
+                additional_discount += 30;
+            } 
+            else {
+                System.out.println("Invalid customer category!");
+                continue;
+            }
+
+            // Display products
+            System.out.println("\nAvailable Products:");
+
+            System.out.println(p1.productId + " Rice - Price: "
+                    + p1.price + " - Stock: " + p1.product_quantity_store);
+
+            System.out.println(p2.productId + " Sugar - Price: "
+                    + p2.price + " - Stock: " + p2.product_quantity_store);
+
+            System.out.println(p3.productId + " Oil - Price: "
+                    + p3.price + " - Stock: " + p3.product_quantity_store);
+
+            System.out.println(p4.productId + " Wheat - Price: "
+                    + p4.price + " - Stock: " + p4.product_quantity_store);
+
+            System.out.println(p5.productId + " Salt - Price: "
+                    + p5.price + " - Stock: " + p5.product_quantity_store);
+
+            // Select product
+            System.out.println("\nEnter Product ID:");
+            int id = input.nextInt();
+
+            Product selectedProduct = null;
+
+            if (id == p1.productId) {
+                selectedProduct = p1;
+            } 
+            else if (id == p2.productId) {
+                selectedProduct = p2;
+            } 
+            else if (id == p3.productId) {
+                selectedProduct = p3;
+            } 
+            else if (id == p4.productId) {
+                selectedProduct = p4;
+            } 
+            else if (id == p5.productId) {
+                selectedProduct = p5;
+            } 
+            else {
+                System.out.println("Invalid Product ID!");
+                continue;
+            }
+
+            // Enter quantity
+            System.out.println("Enter quantity:");
+            int quantity = input.nextInt();
+
+            // Enter discount
+            System.out.println("Enter discount:");
+            double discount = input.nextDouble();
+
+            if (discount < 0 || discount > 100) {
+                System.out.println("Invalid discount!");
+                continue;
+            }
+
+            // Enter customer name
+            input.nextLine(); // Consume leftover newline
+
+            System.out.println("Enter customer name:");
+            String name = input.nextLine();
+
+            // Validate product
+            if (selectedProduct.validateProductId(quantity)) {
+
+                // Create customer and bill
+                Customer customer = new Customer(
+                        name, discount, additional_discount,
+                        customerCategory);
+
+                customer.displayCustomerCategory();
+
+                // Calculate bill
+                double total = customer.BillAmount(
+                        selectedProduct.price, quantity);
+
+                // Deduct stock after successful bill generation
+                selectedProduct.product_quantity_store -= quantity;
+
+                // Display bill
+                System.out.println("\n----- RETAIL BILL -----");
+
+                System.out.println("Bill ID: " + customer.billId);
+
+                System.out.println("Product ID: "
+                        + selectedProduct.productId);
+
+                System.out.println("Product: "
+                        + selectedProduct.productcategory);
+
+                System.out.println("Customer ID: "
+                        + customer.customerId);
+
+                System.out.println("Customer Name: "
+                        + customer.customerName);
+
+                System.out.println("Quantity: " + quantity);
+
+                System.out.println("Original Amount: "
+                        + (selectedProduct.price * quantity));
+
+                System.out.println("Discount: " + discount + "%");
+
+                System.out.println("Additional Discount: "
+                        + additional_discount + "%");
+
+                System.out.println("Total Amount: " + total);
+
+                System.out.println("Remaining Stock: "
+                        + selectedProduct.product_quantity_store);
+
+                System.out.println("Bill generated successfully!");
+
+            } 
+            else {
+                System.out.println("Bill could not be generated.");
+            }
+
+            System.out.println("\nGenerate another bill? (yes/no)");
+            choice = input.next();
+
+        } while (choice.equalsIgnoreCase("yes"));
+
+        System.out.println("Thank you for using Retail Billing System!");
+
+        input.close();
+    }
+}
